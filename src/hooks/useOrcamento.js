@@ -1,0 +1,105 @@
+import { useCallback, useMemo, useState } from 'react';
+import { MAX_LINHAS, TIPOS } from '../constants';
+import { gerarId, hojeISO } from '../utils/formatacao';
+
+const agora = () => new Date().toISOString();
+
+const criarDocumentoVazio = () => ({
+  id: null, // id no Firestore; null enquanto o orçamento não foi salvo
+  titulo: '',
+  tipo: TIPOS.ORCAMENTO,
+  numero: '',
+  data: hojeISO(),
+  cliente: {
+    nome: '',
+    cpfCnpj: '',
+    endereco: 'Passos - MG',
+    telefone: '',
+    email: '',
+  },
+  condicoesPagamento: 'À definir.',
+  validade: '15 dias',
+  itens: [],
+  criadoEm: agora(),
+  atualizadoEm: agora(),
+});
+
+// Um item é uma linha em branco quando não tem descrição nem preço.
+// Linhas em branco ocupam espaço na folha, mas não entram no total.
+export const itemEstaVazio = (item) => !item.descricao && !item.preco;
+
+export function useOrcamento(inicial) {
+  const [doc, setDoc] = useState(() => ({ ...criarDocumentoVazio(), ...inicial }));
+
+  // Toda alteração atualiza a data de última modificação
+  const alterar = useCallback((fn) => {
+    setDoc((d) => ({ ...fn(d), atualizadoEm: agora() }));
+  }, []);
+
+  const atualizarDoc = useCallback(
+    (campos) => alterar((d) => ({ ...d, ...campos })),
+    [alterar]
+  );
+
+  const atualizarCliente = useCallback(
+    (campos) => alterar((d) => ({ ...d, cliente: { ...d.cliente, ...campos } })),
+    [alterar]
+  );
+
+  const adicionarItem = useCallback(
+    (item) =>
+      alterar((d) => {
+        if (d.itens.length >= MAX_LINHAS) return d;
+        return { ...d, itens: [...d.itens, { id: gerarId(), ...item }] };
+      }),
+    [alterar]
+  );
+
+  const atualizarItem = useCallback(
+    (id, campos) =>
+      alterar((d) => ({
+        ...d,
+        itens: d.itens.map((i) => (i.id === id ? { ...i, ...campos } : i)),
+      })),
+    [alterar]
+  );
+
+  const removerItem = useCallback(
+    (id) => alterar((d) => ({ ...d, itens: d.itens.filter((i) => i.id !== id) })),
+    [alterar]
+  );
+
+  // Substitui o conteúdo por um orçamento vindo da nuvem
+  const carregarDocumento = useCallback(
+    (dados) => setDoc({ ...criarDocumentoVazio(), ...dados }),
+    []
+  );
+
+  // Registra o id dado pelo Firestore após o primeiro salvamento (sem mexer nas datas)
+  const definirId = useCallback((id) => setDoc((d) => ({ ...d, id })), []);
+
+  // Apaga o conteúdo e começa um orçamento novo
+  const apagarDocumento = useCallback(() => setDoc(criarDocumentoVazio()), []);
+
+  const total = useMemo(
+    () =>
+      doc.itens.reduce((soma, item) => {
+        if (itemEstaVazio(item)) return soma;
+        return soma + (item.quantidade || 1) * item.preco;
+      }, 0),
+    [doc.itens]
+  );
+
+  return {
+    doc,
+    total,
+    atualizarDoc,
+    atualizarCliente,
+    adicionarItem,
+    atualizarItem,
+    removerItem,
+    apagarDocumento,
+    carregarDocumento,
+    definirId,
+  };
+}

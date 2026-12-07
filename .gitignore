@@ -1,0 +1,45 @@
+# Dependências
+node_modules
+.pnp
+.pnp.js
+
+# Arquivos de Build e Produção (Vite)
+dist
+dist-ssr
+*.local
+
+# Variáveis de Ambiente (Segurança)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs de execução e erros
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Cache de ferramentas e testes
+coverage
+.eslintcache
+.vite
+
+# Editores e IDEs (VS Code, IntelliJ, etc.)
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Arquivos de Sistema Operacional (Linux, Windows, macOS)
+.DS_Store
+Thumbs.db
+*~
