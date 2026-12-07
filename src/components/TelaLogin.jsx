@@ -26,34 +26,37 @@ export default function TelaLogin({ onEntrar }) {
   };
 
   return (
-    <div className="w-full max-w-sm bg-white rounded-lg shadow-2xl p-8 my-auto">
+    <div
+      className="w-full max-w-sm bg-black bg-cover bg-center rounded-lg shadow-2xl p-8 my-auto"
+      style={{ backgroundImage: "url('/imagens/fundo.JPG')" }}
+    >
       <div className="flex flex-col items-center gap-4 mb-6">
         <img src="/imagens/logo.png" alt="Omarceneiro" className="h-20 object-contain" />
-        <p className="text-sm text-gray-600">Entre para acessar os orçamentos</p>
+        <p className="text-sm text-gray-300">Entre para acessar os orçamentos</p>
       </div>
 
       <form onSubmit={entrar} className="space-y-4">
         <label className="block text-sm">
-          <span className="text-gray-700">E-mail</span>
+          <span className="text-gray-200">E-mail</span>
           <input
             type="email"
             autoComplete="username"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full border rounded px-3 py-2 text-sm focus:outline-none focus:border-[#b49740]"
+            className="mt-1 w-full border rounded px-3 py-2 text-sm bg-white text-gray-900 focus:outline-none focus:border-[#b49740]"
           />
         </label>
 
         <label className="block text-sm">
-          <span className="text-gray-700">Senha</span>
+          <span className="text-gray-200">Senha</span>
           <input
             type="password"
             autoComplete="current-password"
             required
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
-            className="mt-1 w-full border rounded px-3 py-2 text-sm focus:outline-none focus:border-[#b49740]"
+            className="mt-1 w-full border rounded px-3 py-2 text-sm bg-white text-gray-900 focus:outline-none focus:border-[#b49740]"
           />
         </label>
 
