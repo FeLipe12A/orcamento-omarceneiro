@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { MAX_LINHAS, TIPOS } from '../constants';
 import { gerarId, hojeISO } from '../utils/formatacao';
+import { calcularLinhasItem, calcularLinhasUsadas } from '../utils/linhas';
 
 const agora = () => new Date().toISOString();
 
@@ -47,21 +48,35 @@ export function useOrcamento(inicial) {
   );
 
   const adicionarItem = useCallback(
-    (item) =>
-      alterar((d) => {
-        if (d.itens.length >= MAX_LINHAS) return d;
-        return { ...d, itens: [...d.itens, { id: gerarId(), ...item }] };
-      }),
-    [alterar]
+    (item) => {
+      if (
+        calcularLinhasUsadas(doc.itens) + calcularLinhasItem(item.descricao) >
+        MAX_LINHAS
+      ) {
+        return false;
+      }
+
+      alterar((d) => ({ ...d, itens: [...d.itens, { id: gerarId(), ...item }] }));
+      return true;
+    },
+    [alterar, doc.itens]
   );
 
   const atualizarItem = useCallback(
-    (id, campos) =>
+    (id, campos) => {
+      const itemAtual = doc.itens.find((item) => item.id === id);
+      if (!itemAtual) return false;
+
+      const linhasSemItem = calcularLinhasUsadas(doc.itens) - calcularLinhasItem(itemAtual.descricao);
+      if (linhasSemItem + calcularLinhasItem(campos.descricao) > MAX_LINHAS) return false;
+
       alterar((d) => ({
         ...d,
         itens: d.itens.map((i) => (i.id === id ? { ...i, ...campos } : i)),
-      })),
-    [alterar]
+      }));
+      return true;
+    },
+    [alterar, doc.itens]
   );
 
   const removerItem = useCallback(

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOrcamento } from './hooks/useOrcamento';
 import { MAX_LINHAS } from './constants';
+import { calcularLinhasUsadas } from './utils/linhas';
 import { apagarOrcamento, buscarOrcamento, salvarOrcamento } from './services/orcamentosService';
 import BarraSuperior from './components/BarraSuperior';
 import Cabecalho from './components/Cabecalho';
@@ -16,6 +17,7 @@ const ATRASO_AUTOSAVE_MS = 1500;
 export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSair }) {
   const orc = useOrcamento();
   const { doc, total } = orc;
+  const linhasUsadas = calcularLinhasUsadas(doc.itens);
 
   const [status, setStatus] = useState(idInicial ? 'carregando' : '');
   // Data de alteração do último estado gravado na nuvem. Serve para saber se há algo pendente.
@@ -144,11 +146,12 @@ export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSai
           <div className="flex-grow">
             <FormularioItem
               onAdicionar={orc.adicionarItem}
-              cheio={doc.itens.length >= MAX_LINHAS}
+              linhasRestantes={Math.max(0, MAX_LINHAS - linhasUsadas)}
             />
             <TabelaItens
               itens={doc.itens}
               total={total}
+              linhasUsadas={linhasUsadas}
               onAtualizar={orc.atualizarItem}
               onRemover={orc.removerItem}
             />

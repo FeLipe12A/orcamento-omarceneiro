@@ -1,22 +1,27 @@
 import { useRef, useState } from 'react';
+import { MAX_LINHAS } from '../constants';
+import { calcularLinhasItem } from '../utils/linhas';
 
-export default function FormularioItem({ onAdicionar, cheio }) {
+export default function FormularioItem({ onAdicionar, linhasRestantes }) {
   const [quantidade, setQuantidade] = useState('1');
   const [descricao, setDescricao] = useState('');
   const [preco, setPreco] = useState('');
   const descricaoRef = useRef(null);
+  const linhasItem = calcularLinhasItem(descricao);
+  const cabeNaFolha = linhasItem <= linhasRestantes;
 
   const adicionar = () => {
-    if (cheio) return;
+    if (!cabeNaFolha) return;
 
     // Sem descrição e sem preço vira uma linha em branco (espaçamento na folha)
     const vazio = !descricao.trim() && !preco;
 
-    onAdicionar({
+    const adicionado = onAdicionar({
       quantidade: vazio ? null : parseInt(quantidade, 10) || 1,
       descricao: descricao.trim(),
       preco: parseFloat(preco) || 0,
     });
+    if (adicionado === false) return;
 
     setQuantidade('1');
     setDescricao('');
@@ -26,7 +31,7 @@ export default function FormularioItem({ onAdicionar, cheio }) {
 
   return (
     <>
-      <div className="no-print bg-gray-200 p-2 mb-2 rounded border border-gray-300 flex gap-2 items-center text-sm">
+      <div className="no-print bg-gray-200 p-2 mb-1 rounded border border-gray-300 flex gap-2 items-center text-sm">
         <input
           type="number"
           min="1"
@@ -35,14 +40,13 @@ export default function FormularioItem({ onAdicionar, cheio }) {
           onChange={(e) => setQuantidade(e.target.value)}
           className="w-16 p-1 border rounded text-center"
         />
-        <input
+        <textarea
           ref={descricaoRef}
-          type="text"
+          rows="2"
           placeholder="Descrição do item..."
           value={descricao}
           onChange={(e) => setDescricao(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && adicionar()}
-          className="flex-grow p-1 border rounded"
+          className="flex-grow min-w-0 p-1 border rounded resize-y"
         />
         <input
           type="number"
@@ -57,18 +61,22 @@ export default function FormularioItem({ onAdicionar, cheio }) {
         <button
           type="button"
           onClick={adicionar}
-          disabled={cheio}
+          disabled={!cabeNaFolha}
           className="bg-[#D4AF37] text-black text-base hover:bg-yellow-600 px-4 py-1 rounded font-bold transition disabled:opacity-40 disabled:cursor-not-allowed"
         >
           +
         </button>
       </div>
 
-      {cheio && (
-        <p className="no-print text-xs text-red-600 mb-2">
-          Limite de itens da página atingido.
-        </p>
-      )}
+      <p className="no-print text-xs text-gray-700 mb-2">
+        Este item ocupará {linhasItem} linha(s). Linhas restantes na folha: {linhasRestantes} de {MAX_LINHAS}.
+        {!cabeNaFolha && (
+          <span className="text-red-600"> O item não cabe no espaço restante.</span>
+        )}
+        {linhasRestantes === 0 && cabeNaFolha && (
+          <span className="text-red-600"> A folha está preenchida.</span>
+        )}
+      </p>
     </>
   );
 }
