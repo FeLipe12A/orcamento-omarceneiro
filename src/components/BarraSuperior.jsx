@@ -56,7 +56,7 @@ export default function BarraSuperior({
         Orçamentos
       </button>
 
-      <img src="/imagens/icone-coroa.png" alt="" className="h-7 w-7 object-contain shrink-0" />
+      <img src="/imagens/coroa_dourada.png" alt="" className="h-7 w-7 object-contain shrink-0" />
 
       <input
         type="text"
