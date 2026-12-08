@@ -57,9 +57,8 @@ export default function ListaOrcamentos({ user, onAbrir, onNovo, onSair }) {
 
   return (
     <div className="w-full max-w-6xl bg-gray-100 rounded-lg shadow-xl mx-4 mb-10 overflow-hidden">
-      <header className="bg-white border-b border-gray-200 px-6 py-4 flex flex-wrap items-center gap-4">
+      <header className="bg-black border-b border-gray-200 px-6 py-4 flex flex-wrap items-center gap-4">
         <img src="/imagens/logo.png" alt="Omarceneiro" className="h-10 object-contain" />
-        <h1 className="text-lg font-semibold text-gray-800">Orçamentos</h1>
 
         <div className="relative flex-grow max-w-md">
           <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
@@ -84,7 +83,7 @@ export default function ListaOrcamentos({ user, onAbrir, onNovo, onSair }) {
           <button
             type="button"
             onClick={onSair}
-            className="px-3 py-2 rounded text-sm text-gray-600 hover:bg-gray-100 transition"
+            className="px-3 py-2 rounded text-sm text-white hover:bg-gray-100 transition"
           >
             Sair
           </button>
