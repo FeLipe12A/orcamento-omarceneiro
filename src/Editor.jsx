@@ -22,6 +22,18 @@ export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSai
   const [status, setStatus] = useState(idInicial ? 'carregando' : '');
   // Data de alteração do último estado gravado na nuvem. Serve para saber se há algo pendente.
   const ultimoSalvo = useRef(null);
+  const tituloOriginal = useRef(document.title);
+
+  useEffect(() => {
+    document.title = doc.titulo.trim() || tituloOriginal.current;
+  }, [doc.titulo]);
+
+  useEffect(
+    () => () => {
+      document.title = tituloOriginal.current;
+    },
+    []
+  );
 
   // Abre o orçamento escolhido na listagem (só na montagem da tela)
   useEffect(() => {
