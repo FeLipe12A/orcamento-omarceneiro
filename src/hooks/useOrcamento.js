@@ -29,8 +29,8 @@ const criarDocumentoVazio = () => ({
 // Linhas em branco ocupam espaço na folha, mas não entram no total.
 export const itemEstaVazio = (item) => !item.descricao && !item.preco;
 
-export function useOrcamento(inicial) {
-  const [doc, setDoc] = useState(() => ({ ...criarDocumentoVazio(), ...inicial }));
+export function useOrcamento() {
+  const [doc, setDoc] = useState(criarDocumentoVazio);
 
   // Toda alteração atualiza a data de última modificação
   const alterar = useCallback((fn) => {
@@ -47,12 +47,10 @@ export function useOrcamento(inicial) {
     [alterar]
   );
 
+  // Retornam false quando o item não cabe na folha
   const adicionarItem = useCallback(
     (item) => {
-      if (
-        calcularLinhasUsadas(doc.itens) + calcularLinhasItem(item.descricao) >
-        MAX_LINHAS
-      ) {
+      if (calcularLinhasUsadas(doc.itens) + calcularLinhasItem(item.descricao) > MAX_LINHAS) {
         return false;
       }
 
@@ -67,7 +65,8 @@ export function useOrcamento(inicial) {
       const itemAtual = doc.itens.find((item) => item.id === id);
       if (!itemAtual) return false;
 
-      const linhasSemItem = calcularLinhasUsadas(doc.itens) - calcularLinhasItem(itemAtual.descricao);
+      const linhasSemItem =
+        calcularLinhasUsadas(doc.itens) - calcularLinhasItem(itemAtual.descricao);
       if (linhasSemItem + calcularLinhasItem(campos.descricao) > MAX_LINHAS) return false;
 
       alterar((d) => ({

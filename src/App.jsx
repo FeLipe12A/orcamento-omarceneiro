@@ -1,12 +1,45 @@
+import { useRef } from 'react';
 import { useAuth } from './hooks/useAuth';
-import { useRota } from './hooks/useRota';
+import { limparAbasSalvas, useAbas } from './hooks/useAbas';
 import TelaLogin from './components/TelaLogin';
+import BarraAbas from './components/BarraAbas';
 import ListaOrcamentos from './components/ListaOrcamentos';
 import Editor from './Editor';
 
 export default function App() {
   const { user, carregando, entrar, sair } = useAuth();
-  const { rota, chave, abrirEditor, irParaLista, registrarId } = useRota();
+  const {
+    tela,
+    abas,
+    ativaChave,
+    abrirOrcamento,
+    novoOrcamento,
+    selecionar,
+    mostrarLista,
+    fecharAba,
+    atualizarAba,
+    resetar,
+  } = useAbas();
+
+  // Referência para cada editor aberto, usada para salvar pendências antes de fechar
+  const editores = useRef({});
+
+  // Pede a cada editor que confirme (ou salve) antes de fechar
+  const fechar = async (chave) => {
+    const editor = editores.current[chave];
+    if (editor && !(await editor.podeFechar())) return;
+    fecharAba(chave);
+  };
+
+  const sairDoSistema = async () => {
+    for (const aba of abas) {
+      const editor = editores.current[aba.chave];
+      if (editor && !(await editor.podeFechar())) return;
+    }
+    limparAbasSalvas();
+    resetar();
+    await sair();
+  };
 
   if (carregando) {
     return <p className="text-white text-sm my-auto">Carregando…</p>;
@@ -16,25 +49,43 @@ export default function App() {
     return <TelaLogin onEntrar={entrar} />;
   }
 
-  if (rota.tela === 'editor') {
-    return (
-      <Editor
-        key={chave}
-        user={user}
-        idInicial={rota.id}
-        onVoltar={irParaLista}
-        onRegistrarId={registrarId}
-        onSair={sair}
-      />
-    );
-  }
-
   return (
-    <ListaOrcamentos
-      user={user}
-      onAbrir={(id) => abrirEditor(id)}
-      onNovo={() => abrirEditor(null)}
-      onSair={sair}
-    />
+    <>
+      <BarraAbas
+        abas={abas}
+        ativaChave={ativaChave}
+        telaLista={tela === 'lista'}
+        onLista={mostrarLista}
+        onSelecionar={selecionar}
+        onFechar={fechar}
+        onNovo={novoOrcamento}
+      />
+
+      {tela === 'lista' && (
+        <ListaOrcamentos
+          user={user}
+          onAbrir={abrirOrcamento}
+          onNovo={novoOrcamento}
+          onSair={sairDoSistema}
+        />
+      )}
+
+      {abas.map((aba) => (
+        <Editor
+          key={aba.chave}
+          ref={(el) => {
+            if (el) editores.current[aba.chave] = el;
+            else delete editores.current[aba.chave];
+          }}
+          user={user}
+          idInicial={aba.id}
+          ativa={tela === 'editor' && aba.chave === ativaChave}
+          onRegistrarId={(id) => atualizarAba(aba.chave, { id })}
+          onInfo={(info) => atualizarAba(aba.chave, info)}
+          onApagado={() => fecharAba(aba.chave)}
+          onSair={sairDoSistema}
+        />
+      ))}
+    </>
   );
 }

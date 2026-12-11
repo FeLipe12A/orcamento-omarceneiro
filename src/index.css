@@ -10,7 +10,7 @@ body {
   margin: 0;
   display: flex;
   justify-content: center;
-  padding: 84px 0 20px; /* espaço para a barra superior fixa */
+  padding: 96px 0 20px; /* barra de abas (40px) + barra superior (56px) */
 }
 
 #root {

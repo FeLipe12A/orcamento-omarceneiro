@@ -1,33 +1,14 @@
 # Orçamento Omarceneiro
 
-Gerador de orçamentos e pedidos da marcenaria, em React + Vite + Tailwind.
+Sistema web para a marcenaria Omarceneiro gerar e gerenciar orçamentos e pedidos. Cada orçamento tem uma folha A4 com o layout da marca, cabeçalho, dados do cliente, tabela de itens com total automático e condições de pagamento, pronta para impressão ou salvamento em PDF.
 
-## Como rodar
+Os orçamentos são salvos na nuvem (Firebase Firestore) com login próprio, e a listagem mostra miniaturas com título, cliente, data e total. É possível trabalhar em vários orçamentos ao mesmo tempo, em abas, com salvamento automático. Também é possível importar orçamentos antigos exportados em PDF.
 
-Pré-requisito: Node.js 18 ou superior.
-
-```bash
-npm install
-npm run dev
-```
-
-Abra o endereço que aparecer no terminal (normalmente http://localhost:5173).
-
-Para gerar a versão de produção: `npm run build`.
-
-## Configuração do Firebase (já feita no código; estes passos valem para conferência)
-
-1. No Firebase Console, abra o projeto `orcamento-omarceneiro`.
-2. Em **Authentication > Sign-in method**, ative **E-mail/senha**.
-3. Em **Authentication > Users**, clique em **Adicionar usuário** e crie o seu login.
-4. Em **Firestore Database**, crie o banco (modo de produção).
-5. Em **Firestore Database > Regras**, cole o conteúdo de `firestore.rules` e publique.
-
-Sem as regras publicadas, o Firestore recusa todas as leituras e gravações.
+Desenvolvido com React, Vite e Tailwind CSS.
 
 ## Navegação
 
-Ao entrar, aparece a listagem de orçamentos, com busca por título, cliente ou número. Cada cartão mostra uma miniatura da folha com título, cliente, data e total. Clique em um cartão para abrir, ou use **Novo orçamento**. Na tela de edição, o botão **Orçamentos** volta para a lista.
+Na parte de cima da tela há a barra de abas. O botão **Orçamentos** abre a listagem, com busca por título, cliente ou número. Cada cartão mostra uma miniatura da folha com título, cliente, data e total. Clique em um cartão para abrir o orçamento numa nova aba, ou use **Novo orçamento** / **+** para criar um. Você pode ter vários orçamentos abertos ao mesmo tempo. As abas abertas são mantidas ao recarregar a página.
 
 ## Salvamento
 
@@ -39,7 +20,9 @@ Ao entrar, aparece a listagem de orçamentos, com busca por título, cliente ou 
 ## Estrutura
 
 - `src/App.jsx`: monta a página A4 e reúne os componentes.
-- `src/hooks/useOrcamento.js`: estado do orçamento e suas ações. É aqui que a integração com o Firebase vai entrar.
+- `src/hooks/useOrcamento.js`: estado de um orçamento e suas ações.
+- `src/hooks/useAbas.js`: abas abertas, tela atual (lista ou editor) e persistência da sessão.
+- `src/services/orcamentosService.js`: salvar, listar, abrir e apagar no Firestore.
 - `src/components/`: blocos visuais (cabeçalho, dados, tabela, rodapé etc.).
 - `src/utils/formatacao.js`: moeda, máscaras de telefone e CPF/CNPJ, datas e IDs.
 - `src/constants.js` e `src/dadosEmpresa.js`: valores fixos (limite de linhas, dados da empresa).

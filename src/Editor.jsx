@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useOrcamento } from './hooks/useOrcamento';
 import { MAX_LINHAS } from './constants';
 import { calcularLinhasUsadas } from './utils/linhas';
@@ -13,29 +13,30 @@ import CondicoesPagamento from './components/CondicoesPagamento';
 import Rodape from './components/Rodape';
 
 const ATRASO_AUTOSAVE_MS = 1500;
+const TITULO_PADRAO = 'Orçamento Omarceneiro';
 
-export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSair }) {
+const Editor = forwardRef(function Editor(
+  { user, idInicial, ativa, onRegistrarId, onInfo, onApagado, onSair },
+  ref
+) {
   const orc = useOrcamento();
   const { doc, total } = orc;
   const linhasUsadas = calcularLinhasUsadas(doc.itens);
 
   const [status, setStatus] = useState(idInicial ? 'carregando' : '');
-  // Data de alteração do último estado gravado na nuvem. Serve para saber se há algo pendente.
+  // Data de alteração do último estado gravado na nuvem
   const ultimoSalvo = useRef(null);
-  const tituloOriginal = useRef(document.title);
 
+  // Título da janela acompanha a aba ativa e volta ao padrão ao desativar
   useEffect(() => {
-    document.title = doc.titulo.trim() || tituloOriginal.current;
-  }, [doc.titulo]);
+    if (!ativa) return;
+    document.title = doc.titulo.trim() || TITULO_PADRAO;
+    return () => {
+      document.title = TITULO_PADRAO;
+    };
+  }, [doc.titulo, ativa]);
 
-  useEffect(
-    () => () => {
-      document.title = tituloOriginal.current;
-    },
-    []
-  );
-
-  // Abre o orçamento escolhido na listagem (só na montagem da tela)
+  // Abre o orçamento salvo desta aba (só na montagem)
   useEffect(() => {
     if (!idInicial) return;
 
@@ -82,12 +83,13 @@ export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSai
     if (!doc.id || doc.atualizadoEm === ultimoSalvo.current) return;
     const timer = setTimeout(salvar, ATRASO_AUTOSAVE_MS);
     return () => clearTimeout(timer);
-    // salvar muda a cada render; o efeito deve reagir só às mudanças do documento
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc]);
 
-  // Ctrl+S (ou Cmd+S no Mac) salva na hora
+  // Ctrl+S (Cmd+S no Mac) salva a aba ativa
   useEffect(() => {
+    if (!ativa) return;
+
     const aoPressionarTecla = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -97,23 +99,32 @@ export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSai
     window.addEventListener('keydown', aoPressionarTecla);
     return () => window.removeEventListener('keydown', aoPressionarTecla);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc]);
+  }, [doc, ativa]);
+
+  // Mantém o rótulo da aba atualizado
+  useEffect(() => {
+    if (status === 'carregando') return;
+    onInfo({ rotulo: doc.titulo || doc.cliente.nome || 'Novo orçamento' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc.titulo, doc.cliente.nome, status]);
 
   const temAlteracoesPendentes = doc.id
     ? doc.atualizadoEm !== ultimoSalvo.current
     : Boolean(doc.titulo || doc.cliente.nome || doc.itens.length);
 
-  // Antes de sair, garante que nada se perca
-  const voltar = async () => {
-    if (doc.id && temAlteracoesPendentes) {
-      const salvou = await salvar();
-      if (!salvou && !window.confirm('Não foi possível salvar. Voltar mesmo assim?')) return;
-    } else if (!doc.id && temAlteracoesPendentes) {
-      if (!window.confirm('Este orçamento ainda não foi salvo. Voltar e descartar as alterações?'))
-        return;
-    }
-    onVoltar();
-  };
+  // Chamado pelo app antes de fechar a aba ou sair
+  useImperativeHandle(ref, () => ({
+    podeFechar: async () => {
+      if (doc.id && temAlteracoesPendentes) {
+        if (await salvar()) return true;
+        return window.confirm('Não foi possível salvar as alterações. Fechar mesmo assim?');
+      }
+      if (!doc.id && temAlteracoesPendentes) {
+        return window.confirm('Este orçamento ainda não foi salvo. Fechar e descartar?');
+      }
+      return true;
+    },
+  }));
 
   const apagar = async () => {
     const mensagem = doc.id
@@ -123,7 +134,7 @@ export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSai
 
     try {
       if (doc.id) await apagarOrcamento(doc.id);
-      onVoltar();
+      onApagado();
     } catch (err) {
       console.error(err);
       setStatus('erro');
@@ -131,14 +142,14 @@ export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSai
   };
 
   return (
-    <>
+    // Abas inativas ficam ocultas, mas continuam montadas (mantêm estado e autosave)
+    <div className={ativa ? undefined : 'hidden'}>
       <BarraSuperior
         titulo={doc.titulo}
         onTitulo={(titulo) => orc.atualizarDoc({ titulo })}
         criadoEm={doc.criadoEm}
         atualizadoEm={doc.atualizadoEm}
         status={status}
-        onVoltar={voltar}
         onSalvar={salvar}
         onApagar={apagar}
         onSair={onSair}
@@ -174,6 +185,8 @@ export default function Editor({ user, idInicial, onVoltar, onRegistrarId, onSai
 
         <Rodape />
       </div>
-    </>
+    </div>
   );
-}
+});
+
+export default Editor;

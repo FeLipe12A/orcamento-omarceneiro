@@ -17,7 +17,6 @@ export default function BarraSuperior({
   criadoEm,
   atualizadoEm,
   status,
-  onVoltar,
   onSalvar,
   onApagar,
   onSair,
@@ -46,16 +45,7 @@ export default function BarraSuperior({
   };
 
   return (
-    <header className="no-print fixed top-0 inset-x-0 h-14 bg-white border-b border-gray-200 shadow-sm z-40 flex items-center gap-3 px-4">
-      <button
-        type="button"
-        onClick={onVoltar}
-        className="flex items-center gap-2 px-2 py-1.5 rounded text-sm text-gray-700 hover:bg-gray-100 transition shrink-0"
-      >
-        <i className="fa-solid fa-arrow-left" />
-        Orçamentos
-      </button>
-
+    <header className="no-print fixed top-10 inset-x-0 h-14 bg-white border-b border-gray-200 shadow-sm z-40 flex items-center gap-3 px-4">
       <img src="/imagens/coroa_dourada.png" alt="" className="h-7 w-7 object-contain shrink-0" />
 
       <input
