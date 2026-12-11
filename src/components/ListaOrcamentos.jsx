@@ -1,12 +1,27 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { apagarOrcamento, listarOrcamentos } from '../services/orcamentosService';
 import CardOrcamento from './CardOrcamento';
 
-export default function ListaOrcamentos({ user, onAbrir, onNovo, onSair }) {
+export default function ListaOrcamentos({ user, onAbrir, onNovo, onImportar, onSair }) {
   const [orcamentos, setOrcamentos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [busca, setBusca] = useState('');
+  const [importando, setImportando] = useState(false);
+  const inputArquivoRef = useRef(null);
+
+  const aoEscolherPdf = async (e) => {
+    const arquivo = e.target.files?.[0];
+    e.target.value = ''; // permite escolher o mesmo arquivo de novo depois
+    if (!arquivo) return;
+
+    setImportando(true);
+    try {
+      await onImportar(arquivo);
+    } finally {
+      setImportando(false);
+    }
+  };
 
   const carregar = async () => {
     setCarregando(true);
@@ -57,10 +72,10 @@ export default function ListaOrcamentos({ user, onAbrir, onNovo, onSair }) {
 
   return (
     <div className="w-full max-w-6xl bg-gray-100 rounded-lg shadow-xl mx-4 mb-10 overflow-hidden">
-      <header className="orcamentos-header bg-black border-b border-gray-200 px-6 py-4">
+      <header className="bg-black border-b border-gray-200 px-6 py-4 flex flex-wrap items-center gap-4">
         <img src="/imagens/logo.png" alt="Omarceneiro" className="h-10 object-contain" />
 
-        <div className="orcamentos-header__busca relative">
+        <div className="relative flex-grow max-w-md">
           <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
           <input
             type="search"
@@ -71,7 +86,24 @@ export default function ListaOrcamentos({ user, onAbrir, onNovo, onSair }) {
           />
         </div>
 
-        <div className="orcamentos-header__acoes flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => inputArquivoRef.current?.click()}
+            disabled={importando}
+            title="Importar um orçamento exportado em PDF"
+            className="flex items-center gap-2 border border-gray-500 hover:bg-white/10 text-white px-4 py-2 rounded text-sm font-medium transition disabled:opacity-50"
+          >
+            <i className="fa-solid fa-file-import" />
+            {importando ? 'Importando…' : 'Importar PDF'}
+          </button>
+          <input
+            ref={inputArquivoRef}
+            type="file"
+            accept="application/pdf"
+            onChange={aoEscolherPdf}
+            className="hidden"
+          />
           <button
             type="button"
             onClick={onNovo}

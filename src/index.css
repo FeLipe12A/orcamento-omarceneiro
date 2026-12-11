@@ -24,37 +24,6 @@ body {
   background-color: #e6e6e1;
 }
 
-.orcamentos-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem) minmax(0, 1fr);
-  align-items: center;
-  gap: 1rem;
-}
-
-.orcamentos-header__busca {
-  width: 100%;
-}
-
-.orcamentos-header__acoes {
-  justify-self: end;
-}
-
-@media (max-width: 900px) {
-  .orcamentos-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .orcamentos-header__busca {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .orcamentos-header__acoes {
-    grid-column: 2;
-    grid-row: 1;
-  }
-}
-
 /* Linha de preenchimento (campos sem caixa) */
 .input-line {
   background: transparent;

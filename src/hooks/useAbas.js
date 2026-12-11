@@ -53,6 +53,21 @@ export function useAbas() {
     []
   );
 
+  // Abre um orçamento importado de PDF como aba não salva, para revisão
+  const abrirImportacao = useCallback(
+    (dados, avisos) =>
+      setEstado((e) => {
+        const aba = {
+          chave: novaChave(),
+          id: null,
+          rotulo: dados.cliente.nome || 'Importado do PDF',
+          importado: { dados, avisos },
+        };
+        return { ...e, tela: 'editor', abas: [...e.abas, aba], ativaChave: aba.chave };
+      }),
+    []
+  );
+
   const selecionar = useCallback(
     (chave) => setEstado((e) => ({ ...e, tela: 'editor', ativaChave: chave })),
     []
@@ -102,6 +117,7 @@ export function useAbas() {
     ativaChave,
     abrirOrcamento,
     novoOrcamento,
+    abrirImportacao,
     selecionar,
     mostrarLista,
     fecharAba,

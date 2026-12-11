@@ -29,8 +29,9 @@ const criarDocumentoVazio = () => ({
 // Linhas em branco ocupam espaço na folha, mas não entram no total.
 export const itemEstaVazio = (item) => !item.descricao && !item.preco;
 
-export function useOrcamento() {
-  const [doc, setDoc] = useState(criarDocumentoVazio);
+// `inicial` permite começar com um orçamento já preenchido (ex.: importado de PDF)
+export function useOrcamento(inicial) {
+  const [doc, setDoc] = useState(() => ({ ...criarDocumentoVazio(), ...inicial }));
 
   // Toda alteração atualiza a data de última modificação
   const alterar = useCallback((fn) => {
@@ -83,7 +84,7 @@ export function useOrcamento() {
     [alterar]
   );
 
-  // Substitui o conteúdo por um orçamento vindo da nuvem
+  // Substitui o conteúdo por um orçamento vindo da nuvem (ou importado)
   const carregarDocumento = useCallback(
     (dados) => setDoc({ ...criarDocumentoVazio(), ...dados }),
     []

@@ -5,6 +5,7 @@ import TelaLogin from './components/TelaLogin';
 import BarraAbas from './components/BarraAbas';
 import ListaOrcamentos from './components/ListaOrcamentos';
 import Editor from './Editor';
+import { importarOrcamentoPdf } from './services/importarPdf';
 
 export default function App() {
   const { user, carregando, entrar, sair } = useAuth();
@@ -14,6 +15,7 @@ export default function App() {
     ativaChave,
     abrirOrcamento,
     novoOrcamento,
+    abrirImportacao,
     selecionar,
     mostrarLista,
     fecharAba,
@@ -41,6 +43,17 @@ export default function App() {
     await sair();
   };
 
+  // Lê o PDF e abre o orçamento numa nova aba, para revisão antes de salvar
+  const importarPdf = async (arquivo) => {
+    try {
+      const { dados, avisos } = await importarOrcamentoPdf(arquivo);
+      abrirImportacao(dados, avisos);
+    } catch (err) {
+      console.error(err);
+      window.alert(err.message || 'Não foi possível importar este PDF.');
+    }
+  };
+
   if (carregando) {
     return <p className="text-white text-sm my-auto">Carregando…</p>;
   }
@@ -66,6 +79,7 @@ export default function App() {
           user={user}
           onAbrir={abrirOrcamento}
           onNovo={novoOrcamento}
+          onImportar={importarPdf}
           onSair={sairDoSistema}
         />
       )}
@@ -79,6 +93,7 @@ export default function App() {
           }}
           user={user}
           idInicial={aba.id}
+          importado={aba.importado}
           ativa={tela === 'editor' && aba.chave === ativaChave}
           onRegistrarId={(id) => atualizarAba(aba.chave, { id })}
           onInfo={(info) => atualizarAba(aba.chave, info)}

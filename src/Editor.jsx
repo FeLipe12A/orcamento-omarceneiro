@@ -16,12 +16,14 @@ const ATRASO_AUTOSAVE_MS = 1500;
 const TITULO_PADRAO = 'Orçamento Omarceneiro';
 
 const Editor = forwardRef(function Editor(
-  { user, idInicial, ativa, onRegistrarId, onInfo, onApagado, onSair },
+  { user, idInicial, importado, ativa, onRegistrarId, onInfo, onApagado, onSair },
   ref
 ) {
-  const orc = useOrcamento();
+  // Orçamento importado de PDF começa preenchido, mas ainda não salvo
+  const orc = useOrcamento(importado?.dados);
   const { doc, total } = orc;
   const linhasUsadas = calcularLinhasUsadas(doc.itens);
+  const [avisos, setAvisos] = useState(importado?.avisos ?? []);
 
   const [status, setStatus] = useState(idInicial ? 'carregando' : '');
   // Data de alteração do último estado gravado na nuvem
@@ -155,6 +157,27 @@ const Editor = forwardRef(function Editor(
         onSair={onSair}
         onImprimir={() => window.print()}
       />
+
+      {avisos.length > 0 && (
+        <div className="no-print w-[210mm] mb-3 bg-yellow-50 border border-yellow-300 text-sm text-yellow-900 rounded p-3 flex justify-between gap-4">
+          <div>
+            <p className="font-semibold mb-1">Revise os dados importados do PDF:</p>
+            <ul className="list-disc pl-5 space-y-0.5">
+              {avisos.map((aviso, i) => (
+                <li key={i}>{aviso}</li>
+              ))}
+            </ul>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAvisos([])}
+            title="Dispensar"
+            className="shrink-0 h-6 w-6 flex items-center justify-center rounded hover:bg-yellow-100"
+          >
+            <i className="fa-solid fa-xmark" />
+          </button>
+        </div>
+      )}
 
       <div
         id="page-content"
